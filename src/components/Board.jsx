@@ -1,68 +1,23 @@
+/* eslint-disable react/prop-types */
 import Square from './Square'
-export default function Board({ xIsNext, squares, onPlay }) {
-	function calculateWinner(squares) {
-		const lines = [
-			[0, 1, 2],
-			[3, 4, 5],
-			[6, 7, 8],
-			[0, 3, 6],
-			[1, 4, 7],
-			[2, 5, 8],
-			[0, 4, 8],
-			[2, 4, 6],
-		]
-		for (let i = 0; i < lines.length; i++) {
-			const [a, b, c] = lines[i]
-			if (
-				squares[a] &&
-				squares[a] === squares[b] &&
-				squares[a] === squares[c]
-			) {
-				return squares[a]
-			}
-		}
-		return null
-	}
-	function handleClick(i) {
-		if (calculateWinner(squares) || squares[i]) {
-			return
-		}
-		const nextSquares = squares.slice()
-		if (xIsNext) {
-			nextSquares[i] = 'X'
-		} else {
-			nextSquares[i] = 'O'
-		}
-		onPlay(nextSquares)
-	}
 
-	const winner = calculateWinner(squares)
-	let status
-	if (winner) {
-		status = 'Winner: ' + winner
-	} else {
-		status = 'Next player: ' + (xIsNext ? 'X' : 'O')
-	}
-	return (
-		<>
-			<div className="status" style={{ color: winner ? '#ff3c00' : '#434343' }}>
-				{status}
-			</div>
-			<div className="board-row">
-				<Square value={squares[0]} onSquareClick={() => handleClick(0)} />
-				<Square value={squares[1]} onSquareClick={() => handleClick(1)} />
-				<Square value={squares[2]} onSquareClick={() => handleClick(2)} />
-			</div>
-			<div className="board-row">
-				<Square value={squares[3]} onSquareClick={() => handleClick(3)} />
-				<Square value={squares[4]} onSquareClick={() => handleClick(4)} />
-				<Square value={squares[5]} onSquareClick={() => handleClick(5)} />
-			</div>
-			<div className="board-row">
-				<Square value={squares[6]} onSquareClick={() => handleClick(6)} />
-				<Square value={squares[7]} onSquareClick={() => handleClick(7)} />
-				<Square value={squares[8]} onSquareClick={() => handleClick(8)} />
-			</div>
-		</>
-	)
+export default function Board({cells, move, busy, active, winning}) {
+  return <div className="board">
+    <svg className="grid" viewBox="0 0 300 300" aria-hidden="true">
+      <defs>
+        <filter id="grain" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" result="rough"/>
+          <feColorMatrix in="noise" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 3 0 0 -.72"/>
+          <feComposite in="rough" operator="in" />
+        </filter>
+      </defs>
+      <g filter="url(#grain)" stroke="#74cbff" strokeWidth="3.6" fill="none" strokeLinecap="round">
+        <path d="M101 6 Q97 136 101 294 M199 4 Q203 135 199 295 M6 101 Q164 98 294 100 M5 200 Q146 203 296 198"/>
+        <path strokeWidth="1" d="M98 12 L99 288 M202 15 L202 282 M11 98 L290 98 M15 203 L290 201"/>
+      </g>
+    </svg>
+    {cells.map((mark,i)=><Square key={i} mark={mark} index={i} active={active===i}
+      win={winning.includes(i)} disabled={busy || !!mark} onClick={()=>move(i)}/>)}
+  </div>
 }
