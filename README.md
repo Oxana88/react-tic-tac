@@ -329,6 +329,27 @@ npm run deploy
 
 The `predeploy` script automatically generates a production build before publishing the contents of the `dist` directory to the `gh-pages` branch.
 
+## Automated Tests and CI
+
+[View Game CI runs](https://github.com/Oxana88/react-tic-tac/actions/workflows/ci.yml)
+
+Run these commands from the repository root with Node.js 22.
+
+```bash
+npm ci
+npm run lint
+npm test
+npm run build
+npx playwright install --only-shell chromium
+npm run test:e2e
+```
+
+- **Vitest and React Testing Library** run 16 component tests in jsdom. Fake timers control the 700 ms drawing interval. Tests cover all eight winning lines, draws, turn locking, history branching, reset and audio calls. Use `npm run test:watch` while editing.
+- **Playwright** runs two Chromium tests against the production build. It starts Vite Preview on port 4174 and checks a complete game, restart and a phone-sized viewport. Rebuild after source changes.
+- **GitHub Actions** runs lint, component tests, the build and browser tests on pushes and pull requests. Download the browser traces from a failed run for debugging. Deployment stays manual.
+
+Check the sound quality and animation timing by playing a round with audio enabled. The component tests mock the audio module.
+
 ## Manual Testing Scenarios
 
 | Test scenario                   | Expected result                                                   |
@@ -378,10 +399,6 @@ Game history is stored in memory and is cleared when the page is refreshed.
 - Single-player mode with a Minimax-based AI opponent.
 - Configurable difficulty levels.
 - Persistent game statistics using localStorage.
-- Automated unit tests with Vitest.
-- Component testing with React Testing Library.
-- End-to-end testing with Playwright.
-- Continuous integration with GitHub Actions.
 - Multiplayer support using WebSockets.
 - English and Russian localization.
 - Customizable chalkboard themes.
